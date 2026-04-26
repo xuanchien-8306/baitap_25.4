@@ -1,53 +1,146 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Title</title>
+    <meta charset="UTF-8">
+    <title>Quản Lý Công Việc</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            width: 80%;
+            margin: 30px auto;
+        }
+
+        h1, h2 {
+            color: #2c3e50;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        table, th, td {
+            border: 1px solid #999;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            padding: 10px;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 140px;
+        }
+
+        input {
+            padding: 6px;
+            width: 250px;
+        }
+
+        .error {
+            color: red;
+            margin-left: 10px;
+        }
+
+        button {
+            padding: 8px 20px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #219150;
+        }
+    </style>
 </head>
 <body>
 
-<h2>Danh sách công việc</h2>
+<h1>Hệ Thống Quản Lý Todo</h1>
 
-<table border="1">
+<h2>Danh Sách Công Việc</h2>
+
+<table>
+    <thead>
     <tr>
-        <th>ID</th>
-        <th>Nội dung</th>
-        <th>Ngày hết hạn</th>
+        <th>Mã</th>
+        <th>Công việc</th>
+        <th>Hạn hoàn thành</th>
         <th>Trạng thái</th>
-        <th>Ưu tiên</th>
+        <th>Mức ưu tiên</th>
+        <th>Hành động</th>
     </tr>
-    <tr th:each="t : ${todos}">
-        <td th:text="${t.id}"></td>
-        <td th:text="${t.content}"></td>
-        <td th:text="${t.dueDate}"></td>
-        <td th:text="${t.status}"></td>
-        <td th:text="${t.priority}"></td>
+    </thead>
+    <tbody>
+    <tr th:each="item : ${todos}">
+        <td th:text="${item.id}"></td>
+        <td th:text="${item.content}"></td>
+        <td th:text="${item.dueDate}"></td>
+        <td th:text="${item.status}"></td>
+        <td th:text="${item.priority}"></td>
+        <td>
+            <a th:href="@{/edit/{id}(id=${item.id})}">Sửa</a>
+            |
+            <a th:href="@{/delete/{id}(id=${item.id})}"
+               onclick="return confirm('Bạn có chắc muốn xóa công việc này?')">
+                Xóa
+            </a>
+        </td>
     </tr>
+    </tbody>
 </table>
 
-<h2>Thêm công việc</h2>
+<h2>Thêm Công Việc Mới</h2>
 
-<form th:action="@{/add}" method="post" th:object="${todo}">
+<form th:action="@{/add}" th:object="${todo}" method="post">
 
-    Nội dung:
-    <input type="text" th:field="*{content}">
-    <span th:errors="*{content}"></span>
-    <br>
+    <input type="hidden" th:field="*{id}">
 
-    Ngày hết hạn:
-    <input type="date" th:field="*{dueDate}">
-    <span th:errors="*{dueDate}"></span>
-    <br>
+    <div class="form-group">
+        <label>Nội dung:</label>
+        <input type="text" th:field="*{content}">
+        <span class="error" th:errors="*{content}"></span>
+    </div>
 
-    Trạng thái:
-    <input type="text" th:field="*{status}">
-    <br>
+    <div class="form-group">
+        <label>Ngày hết hạn:</label>
+        <input type="date" th:field="*{dueDate}">
+        <span class="error" th:errors="*{dueDate}"></span>
+    </div>
 
-    Ưu tiên:
-    <input type="text" th:field="*{priority}">
-    <br>
+    <div class="form-group">
+        <label>Trạng thái:</label>
+        <select th:field="*{status}">
+            <option value="Chưa bắt đầu">Chưa bắt đầu</option>
+            <option value="Đang thực hiện">Đang thực hiện</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+        </select>
+    </div>
 
-    <button type="submit">Thêm</button>
+    <div class="form-group">
+        <label>Mức ưu tiên:</label>
+        <select th:field="*{priority}">
+            <option value="Thấp">Thấp</option>
+            <option value="Trung bình">Trung bình</option>
+            <option value="Cao">Cao</option>
+        </select>
+    </div>
+
+    <button type="submit"
+            th:text="${todo.id == null ? 'Lưu Công Việc' : 'Cập Nhật'}">
+    </button>
 </form>
-
 </body>
 </html>
