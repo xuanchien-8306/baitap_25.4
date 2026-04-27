@@ -2,7 +2,7 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Quản Lý Công Việc</title>
+    <title th:text="#{title}">Todo Management</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -40,10 +40,10 @@
 
         label {
             display: inline-block;
-            width: 140px;
+            width: 150px;
         }
 
-        input {
+        input, select {
             padding: 6px;
             width: 250px;
         }
@@ -64,23 +64,32 @@
         button:hover {
             background-color: #219150;
         }
+
+        a {
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
 
-<h1>Hệ Thống Quản Lý Todo</h1>
+<h1 th:text="#{title}"></h1>
 
-<h2>Danh Sách Công Việc</h2>
+<div style="margin-bottom: 20px;">
+    <a th:href="@{/?lang=vi}" th:text="#{language.vi}"></a> |
+    <a th:href="@{/?lang=en}" th:text="#{language.en}"></a>
+</div>
+
+<h2 th:text="#{todo.list}"></h2>
 
 <table>
     <thead>
     <tr>
-        <th>Mã</th>
-        <th>Công việc</th>
-        <th>Hạn hoàn thành</th>
-        <th>Trạng thái</th>
-        <th>Mức ưu tiên</th>
-        <th>Hành động</th>
+        <th th:text="#{table.id}"></th>
+        <th th:text="#{table.content}"></th>
+        <th th:text="#{table.dueDate}"></th>
+        <th th:text="#{table.status}"></th>
+        <th th:text="#{table.priority}"></th>
+        <th th:text="#{table.action}"></th>
     </tr>
     </thead>
     <tbody>
@@ -91,56 +100,64 @@
         <td th:text="${item.status}"></td>
         <td th:text="${item.priority}"></td>
         <td>
-            <a th:href="@{/edit/{id}(id=${item.id})}">Sửa</a>
+            <a th:href="@{/edit/{id}(id=${item.id})}"
+               th:text="#{action.edit}"></a>
             |
             <a th:href="@{/delete/{id}(id=${item.id})}"
-               onclick="return confirm('Bạn có chắc muốn xóa công việc này?')">
-                Xóa
-            </a>
+               th:onclick="'return confirm(\'' + #{confirm.delete} + '\')'"
+               th:text="#{action.delete}"></a>
         </td>
     </tr>
     </tbody>
 </table>
 
-<h2>Thêm Công Việc Mới</h2>
+<h2 th:text="#{todo.add}"></h2>
 
 <form th:action="@{/add}" th:object="${todo}" method="post">
 
     <input type="hidden" th:field="*{id}">
 
     <div class="form-group">
-        <label>Nội dung:</label>
+        <label th:text="#{label.content}"></label>
         <input type="text" th:field="*{content}">
         <span class="error" th:errors="*{content}"></span>
     </div>
 
     <div class="form-group">
-        <label>Ngày hết hạn:</label>
+        <label th:text="#{label.dueDate}"></label>
         <input type="date" th:field="*{dueDate}">
         <span class="error" th:errors="*{dueDate}"></span>
     </div>
 
     <div class="form-group">
-        <label>Trạng thái:</label>
+        <label th:text="#{label.status}"></label>
         <select th:field="*{status}">
-            <option value="Chưa bắt đầu">Chưa bắt đầu</option>
-            <option value="Đang thực hiện">Đang thực hiện</option>
-            <option value="Hoàn thành">Hoàn thành</option>
+            <option th:value="#{status.notStarted}"
+                    th:text="#{status.notStarted}"></option>
+            <option th:value="#{status.inProgress}"
+                    th:text="#{status.inProgress}"></option>
+            <option th:value="#{status.completed}"
+                    th:text="#{status.completed}"></option>
         </select>
     </div>
 
     <div class="form-group">
-        <label>Mức ưu tiên:</label>
+        <label th:text="#{label.priority}"></label>
         <select th:field="*{priority}">
-            <option value="Thấp">Thấp</option>
-            <option value="Trung bình">Trung bình</option>
-            <option value="Cao">Cao</option>
+            <option th:value="#{priority.low}"
+                    th:text="#{priority.low}"></option>
+            <option th:value="#{priority.medium}"
+                    th:text="#{priority.medium}"></option>
+            <option th:value="#{priority.high}"
+                    th:text="#{priority.high}"></option>
         </select>
     </div>
 
     <button type="submit"
-            th:text="${todo.id == null ? 'Lưu Công Việc' : 'Cập Nhật'}">
+            th:text="${todo.id == null ? #messages.msg('action.save') : #messages.msg('action.update')}">
     </button>
+
 </form>
+
 </body>
 </html>
